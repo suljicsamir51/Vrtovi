@@ -28,7 +28,7 @@ function removePlayer(r, p) {
 
 wss.on('connection', ws => {
   ws.alive = true; ws.on('pong', () => ws.alive = true);
-  send(ws, { t: 'hi', sp: G.SP, goals: G.GOALS, cost: G.COST, tend: G.TEND });
+  send(ws, { t: 'hi', sp: G.SP, goals: G.GOALS, cost: G.COST, tend: G.TEND, draw: G.DRAW, discard: G.DISCARD, oxMil: G.OX_MIL, goalMil: G.GOAL_MIL });
   const err = m => send(ws, { t: 'err', m });
 
   ws.on('close', () => {

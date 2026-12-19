@@ -209,4 +209,4 @@ function view(r, me) {
     })),
   };
 }
-module.exports = { SP, SPECIES, GOALS, COST, TEND, DRAW, DISCARD, MAX_PLAYERS, GRACE_MS, newPlayer, newRoom, addPlayer, start, tick, setPlan, unready, plantChoice, skipPlant, discardChoice, spendGoal, spendToken, view, production, finish, advance };
+module.exports = { SP, SPECIES, GOALS, COST, TEND, DRAW, DISCARD, OX_MIL, GOAL_MIL, MAX_PLAYERS, GRACE_MS, newPlayer, newRoom, addPlayer, start, tick, setPlan, unready, plantChoice, skipPlant, discardChoice, spendGoal, spendToken, view, production, finish, advance };

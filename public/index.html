@@ -6,12 +6,15 @@
 <title>Posljednja bašta</title>
 <meta name="theme-color" content="#0f0a16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="fog" aria-hidden="true"></div>
+<div id="conn" class="conn hidden" role="status">Veza prekinuta — povezujem se…</div>
+
 <main id="app">
+  <!-- POČETNI EKRAN -->
   <section id="home" class="screen">
     <div class="hero">
       <div id="heroArt" class="hero-art" aria-hidden="true"></div>
@@ -23,12 +26,13 @@
       <input id="name" maxlength="16" placeholder="Botaničar" autocomplete="nickname">
       <button class="big" data-act="create">Otvori novu baštu</button>
       <div class="or">ili uđi u tuđu</div>
-      <div class="join"><input id="code" maxlength="4" placeholder="KOD" autocapitalize="characters" aria-label="Kod sobe"><button data-act="join">Uđi</button></div>
+      <div class="join"><input id="code" maxlength="4" placeholder="KOD" autocapitalize="characters" autocomplete="off" aria-label="Kod sobe"><button data-act="join">Uđi</button></div>
       <p id="homeErr" class="err" role="alert"></p>
       <button class="ghost" data-act="rules">Kako se igra</button>
     </div>
   </section>
 
+  <!-- LOBI -->
   <section id="lobby" class="screen hidden">
     <div class="panel narrow center">
       <p class="muted">Kod sobe — pošalji ga prijateljima</p>
@@ -40,34 +44,40 @@
     </div>
   </section>
 
-  <section id="game" class="screen hidden">
-    <header class="bar">
+  <!-- IGRA: jedan ekran bez skrolanja na desktopu -->
+  <section id="game" class="screen hidden" data-tab="plan">
+    <header class="top">
       <div class="brand">Posljednja bašta</div>
-      <div id="status" class="status"></div>
-      <div class="bar-r"><span id="gcode" class="chip"></span><button class="ghost sm" data-act="rules">Pravila</button><button class="ghost sm" data-act="leave">Izađi</button></div>
+      <div id="phase" class="phase"></div>
+      <div id="pill" class="pill hidden"></div>
+      <div class="grow"></div>
+      <span id="gcode" class="chip" title="Kod sobe"></span>
+      <button class="ghost sm" data-act="rules">Pravila</button>
+      <button class="ghost sm" data-act="leave">Izađi</button>
     </header>
-    <div id="banner" class="banner hidden"></div>
-    <div id="track" class="panel track"></div>
-    <div id="players" class="players"></div>
-    <div class="grid">
-      <div class="col-main">
-        <div id="plan" class="panel"></div>
-        <div id="prompt" class="prompt hidden"></div>
-        <div class="panel"><div class="ph"><h2>Ruka</h2><span id="handN" class="muted"></span></div><div id="hand" class="cards"></div></div>
-        <div class="panel"><div class="ph"><h2>Tvoja bašta</h2><span id="gardenN" class="muted"></span></div><div id="garden" class="cards mini"></div></div>
+
+    <section id="track" class="panel track" aria-label="Zajednička traka kisika i cilja"></section>
+    <section id="ctx" class="ctx" aria-live="polite"></section>
+
+    <div class="board">
+      <div class="left">
+        <section id="plan" class="panel plan t-plan" aria-label="Akcije po poljima"></section>
+        <div class="lower">
+          <section id="handP" class="panel pane t-hand" aria-label="Ruka"></section>
+          <section id="gardenP" class="panel pane t-garden" aria-label="Moja bašta"></section>
+        </div>
       </div>
-      <aside class="col-side">
-        <div id="res" class="panel"></div>
-        <div id="goals" class="panel"></div>
-        <div id="log" class="panel"></div>
-      </aside>
+      <aside id="dock" class="dock t-res" aria-label="Resursi"></aside>
     </div>
+
+    <nav id="tabs" class="tabs" aria-label="Prikaz"></nav>
   </section>
 </main>
 
-<div id="over" class="modal hidden"><div class="modal-in" id="overIn"></div></div>
-<div id="rulesM" class="modal hidden"><div class="modal-in rules" id="rulesIn"></div></div>
-<div id="toast" class="toast" role="status"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-in" id="modalIn"></div></div>
+<div id="over" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="overTitle"><div class="modal-in" id="overIn"></div></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="art.js"></script>
 <script src="app.js"></script>
 </body>
