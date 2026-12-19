@@ -29,16 +29,16 @@ function adv(r,p){while(!p.pend&&p.q.length){const a=p.q.shift(),L=a.l;
 function tick(r){if(r.phase!='resolve'||r.players.some(p=>p.pend||p.q.length))return;
  r.players.forEach(p=>{const c={};p.garden.forEach(u=>c[u.s]=(c[u.s]||0)+1);let o=0;
   for(const s in c)o+=c[s]*SP[s].o[c[s]-1];o+=p.tok.g*p.garden.length;mvOx(p,o);lg(r,`Runda ${r.round}: ${p.name} dobija +${o} kisika`)});
- const w=r.players.filter(p=>p.ox>=p.goal);
- if(w.length){const m=Math.max(...w.map(p=>p.ox-p.goal));r.win=w.filter(p=>p.ox-p.goal==m).map(p=>p.name);r.phase='over';return}
+ if(!r.endAt&&r.players.some(p=>p.ox>=p.goal)){r.endAt=r.round+1;lg(r,'Kraj je blizu: ostali igraju još jednu rundu!')}
+ if(r.endAt&&r.round>=r.endAt){const m=Math.max(...r.players.map(p=>p.ox-p.goal));r.win=r.players.filter(p=>p.ox-p.goal==m).map(p=>p.name+' (razmak '+m+')');r.phase='over';return}
  r.round++;r.phase='plan';r.players.forEach(p=>{p.ready=0;p.plan=null})}
 function go(r){r.phase='resolve';r.players.forEach(p=>{p.q=p.plan.o.map(c=>({c,l:p.plan.l[c]}))});r.players.forEach(p=>adv(r,p))}
-function newP(name,ws){return{id:crypto.randomBytes(3).toString('hex'),token:crypto.randomBytes(12).toString('hex'),name:name.slice(0,16)||'Botaničar',ws}}
-function reset(r){r.phase='plan';r.round=1;r.win=null;r.log=[];r.disc=[];
+function newP(name,ws){return{id:crypto.randomBytes(3).toString('hex'),token:crypto.randomBytes(12).toString('hex'),name:name.slice(0,16)||'Botaničar',ws,ox:0,goal:100,botan:0,mil:0,hand:[],garden:[],goals:{},tok:{free:0,g:0,e:0},q:[],pend:null,ready:0,plan:null}}
+function reset(r){r.phase='plan';r.round=1;r.win=null;r.endAt=0;r.log=[];r.disc=[];
  r.deck=shuf(D.flatMap(([id,,c])=>Array.from({length:c=='k'||c=='w'?1:2},()=>({s:id}))).map((u,i)=>({...u,u:i})));
  r.players.forEach(p=>Object.assign(p,{ox:0,goal:100,botan:0,mil:0,hand:[],garden:[],goals:{},tok:{free:0,g:0,e:0},q:[],pend:null,ready:0,plan:null}));
  r.players.forEach(p=>draw(r,p,3))}
-function view(r,me){return{t:'st',code:r.code,token:me.token,me:me.id,host:r.host,phase:r.phase,round:r.round,win:r.win,log:r.log.slice(-10),
+function view(r,me){return{t:'st',code:r.code,token:me.token,me:me.id,host:r.host,phase:r.phase,round:r.round,win:r.win,endAt:r.endAt,log:r.log.slice(-10),
  hand:me.hand,pend:me.pend,
  players:r.players.map(p=>({id:p.id,name:p.name,on:!!p.ws,ox:p.ox,goal:p.goal,botan:p.botan,tok:p.tok,hand:p.hand.length,garden:p.garden,goals:p.goals,ready:p.ready,busy:!!(p.pend||p.q?.length)}))}}
 const sync=r=>r.players.forEach(p=>p.ws&&p.ws.send(JSON.stringify(view(r,p))));
