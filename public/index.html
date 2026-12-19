@@ -1,0 +1,81 @@
+<!doctype html><html lang="bs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Posljednja bašta</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0a12;--loam:#1a1222;--loam2:#251a30;--petal:#f0d5de;--blood:#d6345f;--spore:#3fd1b0;--pollen:#e9c46a;--mute:#9a8aa8}
+*{box-sizing:border-box}html{background:var(--ink)}
+body{margin:0;min-height:100vh;color:var(--petal);font:17px/1.4 'Alegreya Sans',sans-serif;background:radial-gradient(ellipse at 50% -10%,#3a1633 0,transparent 55%),radial-gradient(ellipse at 90% 100%,#0f2a2a 0,transparent 50%),var(--ink)}
+h1,h2,h3,.card b{font-family:'Cormorant Garamond',serif;font-weight:700;margin:0}
+#app{max-width:1100px;margin:auto;padding:18px}
+h1{font-size:clamp(44px,9vw,84px);line-height:.95;text-align:center;letter-spacing:.02em;text-shadow:0 0 30px #d6345f66}
+.sub{text-align:center;color:var(--mute);font-style:italic;font-family:'Cormorant Garamond',serif;font-size:21px;margin:8px 0 22px}
+.panel{background:linear-gradient(var(--loam2),var(--loam));border:1px solid #3b2a48;border-radius:6px 22px 6px 22px;padding:16px;margin:14px 0}
+input{background:#0d0a12;color:var(--petal);border:1px solid #4a3858;border-radius:4px;padding:10px 12px;font:inherit;width:100%}
+button{background:var(--blood);color:#fff;border:0;border-radius:4px 14px 4px 14px;padding:10px 18px;font:700 16px 'Alegreya Sans';cursor:pointer}
+button.g{background:transparent;border:1px solid #5a4569;color:var(--petal)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--spore);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.err{color:#ff8fa8;min-height:22px}.code{font:700 64px 'Cormorant Garamond';letter-spacing:.3em;text-align:center;color:var(--pollen)}
+.trk{display:grid;grid-template-columns:110px 1fr 92px;gap:10px;align-items:center;margin:8px 0}
+.line{position:relative;height:26px;border-bottom:2px solid #4a3858;background:repeating-linear-gradient(90deg,transparent 0 9.9%,#3b2a4855 9.9% 10%)}
+.line .m{position:absolute;bottom:-5px;width:1px;height:12px;background:var(--pollen)}
+.line .o,.line .z{position:absolute;bottom:-9px;transform:translateX(-50%);transition:left .8s}
+.o{width:18px;height:18px;border-radius:50%;box-shadow:0 0 12px currentColor}.z{width:15px;height:15px;rotate:45deg;border:2px solid currentColor;background:var(--ink)}
+.num{font-size:14px;color:var(--mute)}.name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards{display:flex;gap:10px;flex-wrap:wrap}
+.card{width:128px;padding:8px;text-align:center;background:var(--loam);border:1px solid #4a3858;border-radius:4px 16px 4px 16px;position:relative}
+.card svg{width:78px;height:78px;display:block;margin:auto;filter:drop-shadow(0 0 10px var(--c))}
+.card b{display:block;font-size:17px;line-height:1.05}.card i{font-size:13px;color:var(--mute);display:block}.card small{font-size:13px;color:var(--pollen)}
+.card.r{--c:#d6345f}.card.b{--c:#3f8cff}.card.y{--c:#f0c33c}.card.k{--c:#8c6aa8}.card.w{--c:#fff}
+.card.r,.card.b,.card.y,.card.k,.card.w{border-color:var(--c)}
+.pick{cursor:pointer}.pick:hover{transform:translateY(-3px)}.on{outline:3px solid var(--spore);transform:translateY(-6px)}
+.mini .card{width:78px;padding:4px}.mini .card svg{width:44px;height:44px}.mini .card b{font-size:12px}.mini .card i,.mini .card small{display:none}
+.act{flex:1;min-width:210px;padding:12px;border:1px solid #5a4569;border-radius:4px 16px 4px 16px;background:#150e1c}
+.act h3{font-size:22px}.act p{margin:4px 0 8px;color:var(--mute);min-height:44px}
+.lv{display:flex;gap:6px;margin:6px 0}.lv button{flex:1;padding:6px;background:transparent;border:1px solid #5a4569}.lv button.s{background:var(--spore);color:#0d0a12}
+.log{font-size:14px;color:var(--mute);max-height:170px;overflow:auto}.tag{display:inline-block;border:1px solid #5a4569;border-radius:20px;padding:2px 10px;margin:2px;font-size:14px}
+.opp{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.win{font:700 44px 'Cormorant Garamond';text-align:center;color:var(--pollen)}
+details{color:var(--mute)}summary{cursor:pointer;color:var(--petal)}
+@media(max-width:640px){.trk{grid-template-columns:70px 1fr 66px}.code{font-size:46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div><script>
+let ws,st=null,SP={},err='',sel=[],plan={order:['place','draw','tend'],lv:{place:1,draw:2,tend:3}};
+const A=document.getElementById('app'),PC=['#f0d5de','#3fd1b0','#e9c46a','#a78bfa'],COL={r:'#d6345f',b:'#3f8cff',y:'#f0c33c',k:'#7a5c94',w:'#f6f1ff'};
+const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AC={place:['Postavljanje biljaka',['Ništa se ne postavlja.','1 biljka klase I iz ruke.','2 biljke klase I ili 1 klase II.']],
+draw:['Izvlačenje biljaka',['Vuci 1 kartu, baci 1 kartu.','Vuci 1 kartu.','Vuci 2 karte, baci 1 kartu.']],
+tend:['Njegovanje bašte',['2 botaničara.','4 botaničara.','6 botaničara.']]};
+function conn(){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);
+ws.onopen=()=>{try{const s=JSON.parse(localStorage.pg||'null');if(s)send({t:'re',...s})}catch{}};
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t=='hi')SP=m.sp;
+ else if(m.t=='st'){if(st&&m.round!=st.round)sel=[];if(!m.pend)sel=[];st=m;err='';localStorage.pg=JSON.stringify({token:m.token,code:m.code})}
+ else if(m.t=='left'){st=null;localStorage.removeItem('pg')}else if(m.t=='err')err=m.m;render()};
+ws.onclose=()=>setTimeout(conn,1500)}
+function fl(c){let p='';for(let i=0;i<8;i++)p+=`<ellipse cx="50" cy="24" rx="9" ry="21" transform="rotate(${i*45} 50 50)" fill="${COL[c]}" opacity=".88"/>`;
+ let t='';for(let i=0;i<10;i++)t+=`<path d="M45 37L50 46L55 37z" transform="rotate(${i*36} 50 50)" fill="#f4e9c8"/>`;
+ return `<svg viewBox="0 0 100 100">${p}<circle cx="50" cy="50" r="17" fill="#120b18"/>${t}<ellipse cx="50" cy="50" rx="9" ry="6" fill="#f4e9c8"/><circle cx="50" cy="50" r="3" fill="#d6345f"/></svg>`}
+const card=(u,x='')=>{const s=SP[u.s];return `<div class="card ${s.c} ${x}" ${x.includes('pick')?`onclick="tog(${u.u})"`:''}>${fl(s.c)}<b>${s.n}</b><i>Klasa ${s.k==2?'II':'I'}</i><small>${s.d||`1× ${s.o[0]} · 2× ${s.o[1]} svaka`}</small></div>`};
+const $v=(id)=>(document.getElementById(id)||{}).value||'';
+const mk=(n)=>{localStorage.nm=$v('nm');send({t:n,name:$v('nm'),code:$v('cd')})};
+const tog=u=>{const i=sel.indexOf(u);i>=0?sel.splice(i,1):sel.push(u);render()};
+function setLv(c,L){const o=Object.keys(plan.lv).find(k=>plan.lv[k]==L);plan.lv[o]=plan.lv[c];plan.lv[c]=L;render()}
+function mv(i,d){const o=plan.order,j=i+d;if(j<0||j>2)return;[o[i],o[j]]=[o[j],o[i]];render()}
+function rules(){return `<details class="panel"><summary>Pravila</summary><p>Svaku rundu rasporedi svoje 3 kartice (lijevo→desno je redoslijed izvršavanja) i svakoj daj drugo polje 1, 2 ili 3. Zatim se akcije izvode. Biljke daju kisik svaku rundu (par iste biljke daje više). Tvoj Kisik ide od 0 naviše, Cilj od 100 naniže, a pobjeđuje onaj čiji Kisik prvi dostigne Cilj. Svaki botaničar pomjera Cilj za 1 unazad. Tokene unapređenja (Kisik na 10/20/30/40, Cilj na 90/80/70/60) rasporedi na Rast (+1 kisik svakoj biljci po rundi po tokenu) ili Evoluciju (biljka klase II daje 3 botaničara po tokenu). Ciljevi (prvi put): 3 iste boje −5, crvena+plava+žuta −5, 8 biljaka −8.</p></details>`}
+function render(){if(!st){const n=localStorage.nm||'';A.innerHTML=`<h1>Posljednja bašta</h1><div class="sub">Čudovišta koja cvjetaju. 2–4 igrača, 10–30 minuta.</div><div class="panel"><input id="nm" maxlength="16" placeholder="Tvoje ime" value="${esc(n)}"><div class="row" style="margin-top:10px"><button onclick="mk('create')">Napravi sobu</button><input id="cd" maxlength="4" placeholder="Kod sobe" style="text-transform:uppercase"><button class="g" onclick="mk('join')">Uđi u sobu</button></div><div class="err">${esc(err)}</div></div>${rules()}`;return}
+ const me=st.players.find(p=>p.id==st.me),H=st.host==st.me;
+ if(st.phase=='lobby'){A.innerHTML=`<h1>Posljednja bašta</h1><div class="sub">Pošalji kod prijateljima</div><div class="panel"><div class="code">${st.code}</div>${st.players.map((p,i)=>`<div class="name" style="color:${PC[i]}">${esc(p.name)}${p.id==st.host?' (domaćin)':''}${p.on?'':' – nije tu'}</div>`).join('')}<div class="err">${esc(err)}</div><div class="row">${H?`<button onclick="send({t:'start'})">Počni igru</button>`:'<span class="num">Čeka se domaćin…</span>'}<button class="g" onclick="send({t:'leave'})">Izađi</button></div></div>${rules()}`;return}
+ const trk=st.players.map((p,i)=>`<div class="trk"><div class="name" style="color:${PC[i]}">${esc(p.name)}${p.on?'':' ✕'}</div><div class="line">${[10,20,30,40,60,70,80,90].map(x=>`<i class="m" style="left:${x}%"></i>`).join('')}<div class="o" style="left:${p.ox}%;color:${PC[i]};background:${PC[i]}" title="Kisik"></div><div class="z" style="left:${p.goal}%;color:${PC[i]}" title="Cilj"></div></div><div class="num">O₂ ${p.ox} · Cilj ${p.goal}</div></div>`).join('');
+ const opp=st.players.filter(p=>p.id!=st.me).map(p=>`<div class="panel"><div class="name">${esc(p.name)} <span class="num">ruka ${p.hand} · botaničari ${p.botan} · ${p.ready?'spreman':'razmišlja'}</span></div><div class="cards mini">${p.garden.map(u=>card(u)).join('')||'<span class="num">Prazna bašta</span>'}</div></div>`).join('');
+ let ctl='';
+ if(st.phase=='over')ctl=`<div class="win">Pobjeda: ${esc(st.win.join(', '))}</div><div class="row">${H?`<button onclick="send({t:'again'})">Nova igra</button>`:''}<button class="g" onclick="send({t:'leave'})">Izađi</button></div>`;
+ else if(st.phase=='plan'&&!me.ready)ctl=`<h3>Runda ${st.round}: rasporedi kartice</h3><div class="row" style="align-items:stretch">${plan.order.map((c,i)=>`<div class="act"><h3>${AC[c][0]}</h3><p>${AC[c][1][plan.lv[c]-1]}</p><div class="lv">${[1,2,3].map(L=>`<button class="${plan.lv[c]==L?'s':''}" onclick="setLv('${c}',${L})">Polje ${L}</button>`).join('')}</div><div class="row"><button class="g" onclick="mv(${i},-1)" ${i==0?'disabled':''}>◀</button><button class="g" onclick="mv(${i},1)" ${i==2?'disabled':''}>▶</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button onclick="send({t:'plan',order:plan.order,lv:plan.lv})">Potvrdi</button></div>`;
+ else if(me.ready&&st.phase=='plan')ctl='<h3>Čekaju se ostali igrači…</h3>';
+ else if(st.pend){const P=st.pend,tx=P.t=='discard'?'Baci jednu kartu.':P.l==2?'Postavi 1 biljku klase I.':'Postavi 2 biljke klase I ili 1 biljku klase II.';
+  ctl=`<h3>${tx}</h3><button onclick="send({t:'choose',ids:sel})" ${sel.length?'':'disabled'}>Potvrdi izbor</button>`}
+ else ctl='<h3>Obračun u toku…</h3>';
+ const hand=st.hand.map(u=>card(u,(st.pend?'pick ':'')+(sel.includes(u.u)?'on':''))).join('');
+ A.innerHTML=`<h2 style="font-size:34px">Posljednja bašta <span class="num">soba ${st.code}</span></h2><div class="panel">${trk}</div><div class="panel">${ctl}<div class="err">${esc(err)}</div></div>
+ <div class="panel"><h3>Tvoja bašta</h3><div class="row" style="flex:none;margin:6px 0"><span class="tag">botaničari ${me.botan}</span><span class="tag">slobodni tokeni ${me.tok.free}</span><button class="g" ${me.tok.free?'':'disabled'} onclick="send({t:'alloc',to:'g'})">Rast ${me.tok.g} +</button><button class="g" ${me.tok.free?'':'disabled'} onclick="send({t:'alloc',to:'e'})">Evolucija ${me.tok.e} +</button></div><div class="cards">${me.garden.map(u=>card(u)).join('')||'<span class="num">Još ništa ne raste.</span>'}</div></div>
+ <div class="panel"><h3>Tvoja ruka</h3><div class="cards">${hand||'<span class="num">Prazna ruka</span>'}</div></div>${opp}
+ <div class="panel log">${st.log.slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')}</div><div class="row"><button class="g" onclick="send({t:'leave'})">Napusti igru</button></div>${rules()}`}
+conn();render();
+</script></body></html>
