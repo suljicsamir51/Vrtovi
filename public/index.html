@@ -11,6 +11,7 @@
 </head>
 <body>
 <div id="fog" aria-hidden="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
 <div id="conn" class="conn hidden" role="status">Veza prekinuta — povezujem se…</div>
 
 <main id="app">
@@ -28,7 +29,7 @@
       <div class="or">ili uđi u tuđu</div>
       <div class="join"><input id="code" maxlength="4" placeholder="KOD" autocapitalize="characters" autocomplete="off" aria-label="Kod sobe"><button data-act="join">Uđi</button></div>
       <p id="homeErr" class="err" role="alert"></p>
-      <button class="ghost" data-act="rules">Kako se igra</button>
+      <div class="row c"><button class="ghost" data-act="rules">Kako se igra</button><button class="ghost" data-act="journal">Botanički dnevnik</button></div>
     </div>
   </section>
 

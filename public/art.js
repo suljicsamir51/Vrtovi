@@ -17,9 +17,16 @@ const f1 = n => Math.round(n * 10) / 10;
 // tabovi na mobitelu (display:none) srušili popunu gradijentom.
 let ARTN = 0;
 const ART_TPL = {};
-function plantArt(sp) {
+// Slike biljaka: public/images/<id>.webp (transparentna pozadina). Ako slika fali, vraća se proceduralni SVG.
+const ART_SP = {};
+function plantSvg(sp) {
   if (!ART_TPL[sp.id]) ART_TPL[sp.id] = buildPlant(sp);
   return ART_TPL[sp.id].replace(/__U__/g, 'a' + (++ARTN) + '_');
+}
+function artFallback(img) { const sp = ART_SP[img.dataset.id]; if (sp) img.outerHTML = plantSvg(sp); }
+function plantArt(sp) {
+  ART_SP[sp.id] = sp;
+  return `<span class=\"artw rar-${sp.k} col-${sp.c}\"><img class=\"art art-img\" src=\"images/${sp.id}.webp\" data-id=\"${sp.id}\" alt=\"\" draggable=\"false\" decoding=\"async\" onerror=\"artFallback(this)\"></span>`;
 }
 
 function buildPlant(sp) {
@@ -82,3 +89,9 @@ const ICON = {
   card: _ic('<rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>', 'card'),
   check: _ic('<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>', 'check'),
 };
+
+// ---- VLASTITE IKONE ----
+// Da zamijeniš ikonu svojom: stavi sliku u public/images/icons/ i upiši je ovdje, npr. bot: 'images/icons/bot.png'
+// Dostupni ključevi: bot, ox, goal, tok, growth, evo, plant, draw, tend, card, check
+const CUSTOM_ICONS = {};
+Object.keys(ICON).forEach(k => { if (CUSTOM_ICONS[k]) ICON[k] = `<img class=\"ic ${k}\" src=\"${CUSTOM_ICONS[k]}\" alt=\"\" draggable=\"false\">`; });

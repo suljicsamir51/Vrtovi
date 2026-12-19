@@ -246,3 +246,39 @@ h1{font-size:clamp(44px,10vw,88px);line-height:.95;text-shadow:0 0 36px #ff4d738
 @media (max-width:420px){.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.ac-h b{font-size:11px}.roomcode{font-size:56px}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pc.pick:hover{transform:none}}
+
+/* ===== slike biljaka ===== */
+.artw{display:flex;justify-content:center;align-items:flex-end;position:relative;height:var(--ah);width:100%}
+.artw .art-img,.pc .art-img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block;transform-origin:50% 95%;
+  filter:drop-shadow(0 4px 8px #0009);animation:idle 5.5s ease-in-out infinite;pointer-events:none;user-select:none}
+.pc:nth-child(2n) .art-img{animation-delay:-1.8s}.pc:nth-child(3n) .art-img{animation-delay:-3.4s;animation-duration:6.5s}
+@keyframes idle{0%,100%{transform:rotate(-1.6deg) scale(1)}50%{transform:rotate(1.6deg) scale(1.025)}}
+.artw.rar-2:after{content:'';position:absolute;inset:8% 10%;border-radius:50%;z-index:-1;background:radial-gradient(circle,var(--k) 0,transparent 68%);opacity:.35;animation:glow 4s ease-in-out infinite}
+.artw.rar-2 .art-img{animation-name:idle,rare;animation-duration:5.5s,3.6s}
+@keyframes glow{50%{opacity:.6;transform:scale(1.12)}}
+@keyframes rare{0%,100%{filter:drop-shadow(0 0 4px var(--k))}50%{filter:drop-shadow(0 0 12px var(--k))}}
+.col-k .art-img{--k:#b58aff}.col-w .art-img{--k:#fff}
+.hero-art .art-img{height:min(280px,44vh);width:auto}.hero-art .artw{height:auto}
+/* ===== pozadina ===== */
+#fog{opacity:1;background:radial-gradient(ellipse 70% 45% at 50% 105%,#1f6b4a40,transparent),radial-gradient(ellipse 50% 30% at 15% 70%,#2f8f5c1f,transparent),radial-gradient(ellipse 40% 25% at 85% 25%,#ffd04a10,transparent)}
+body{background-image:linear-gradient(#0b1a14 0,#0f0a16 70%)}
+#dust{position:fixed;inset:0;pointer-events:none;z-index:0}
+.panel,.pc{box-shadow:0 6px 18px #0006}.panel{border-radius:14px}
+/* ===== sadnja ===== */
+.pc.g.sprout1,.pc.g.sprout2{animation:none}
+.pc.g.sprout1 .art-img,.pc.g.sprout2 .art-img{animation:grow var(--hold,650ms) cubic-bezier(.2,1.2,.4,1) backwards,idle 5.5s ease-in-out var(--hold,650ms) infinite}
+.pc.g.sprout1:before,.pc.g.sprout2:before{content:'';position:absolute;left:12%;right:12%;bottom:30%;height:10px;border-radius:50%;background:var(--k);filter:blur(8px);opacity:0;animation:soil 1s ease-out calc(var(--hold,650ms) - 250ms) forwards;pointer-events:none}
+.pc.g{position:relative}
+.pc.g.sprout2{animation:flashrare 1.3s ease-out var(--hold,900ms)}
+@keyframes grow{0%{transform:scale(.1) translateY(30px);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes soil{0%{opacity:.9;transform:scaleX(.3)}100%{opacity:0;transform:scaleX(1.6)}}
+@keyframes flashrare{0%{box-shadow:0 0 0 0 var(--k)}40%{box-shadow:0 0 30px 6px var(--k)}100%{box-shadow:0 6px 18px #0006}}
+.pol{position:fixed;width:5px;height:5px;border-radius:50%;pointer-events:none;box-shadow:0 0 6px currentColor}
+.ghost-card{position:fixed;height:80px;width:auto;pointer-events:none;filter:drop-shadow(0 8px 14px #000a);z-index:50}
+#fly{position:fixed;inset:0;pointer-events:none;z-index:60}
+/* ===== dnevnik ===== */
+.jr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:52vh;overflow:auto;margin:10px 0}
+.jc{border:1px solid #5a3a7a;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:#1a1029}
+.jc .artw{height:90px}.jc .art-img{animation:none}.jc small{font-size:11px;color:var(--mute)}.jc em{font-size:11px;color:#9fe3b4;font-style:normal}
+.jc.lock .art-img{filter:brightness(0) opacity(.35)}
+.tip{margin-top:10px;padding:10px 12px;border-left:3px solid #ffc93c;background:#ffc93c14;border-radius:6px;font-size:14px}

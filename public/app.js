@@ -26,6 +26,77 @@ let tab = 'plan', tabKey = '', seenU = null;
 const H = k => (HI && HI[k]) || DEF[k];
 const sg = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
 
+
+// ---------- zvuk (WebAudio, bez fajlova) ----------
+const SFX = (() => {
+  let ac = null, on = store.get('pbsnd') !== 0;
+  const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { } } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
+  const tone = (f, t0, d, type = 'sine', v = .12, f2) => {
+    const c = ctx(); if (!c || !on) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .05);
+  };
+  return {
+    plant() { tone(180, 0, .25, 'triangle', .14, 90); tone(330, .25, .2, 'sine', .1, 520); tone(660, .42, .35, 'sine', .08); },
+    rare() { this.plant(); [523, 659, 784, 1047].forEach((f, i) => tone(f, .5 + i * .09, .5, 'sine', .09)); },
+    oxy() { tone(740, 0, .18, 'sine', .08); tone(988, .1, .3, 'sine', .08); },
+    token() { [660, 880, 1320].forEach((f, i) => tone(f, i * .07, .25, 'triangle', .08)); },
+    up() { tone(300, 0, .3, 'sawtooth', .05, 600); tone(600, .25, .35, 'sine', .09); },
+    win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .12, .6, 'sine', .1)); },
+    lose() { [392, 330, 262].forEach((f, i) => tone(f, i * .18, .5, 'triangle', .09)); },
+    get on() { return on; }, toggle() { on = !on; store.set('pbsnd', on ? 1 : 0); if (on) this.oxy(); return on; },
+    unlock: ctx,
+  };
+})();
+document.addEventListener('pointerdown', () => SFX.unlock(), { once: true });
+
+// ---------- sadnja: kartica leti iz ruke, zemlja zasvijetli, korijenje, polen ----------
+const PCOL = { r: '#ff6b8b', b: '#6aa6ff', y: '#ffd04a', k: '#b58aff', w: '#ffffff' };
+function pollen(el, col, n = 14) {
+  if (RM.matches || !el || !el.animate) return;
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i'); d.className = 'pol'; d.style.background = col;
+    d.style.left = r.left + r.width / 2 + 'px'; d.style.top = r.top + r.height * .55 + 'px'; $('fly').appendChild(d);
+    const a = Math.random() * 6.283, s = 30 + Math.random() * 60;
+    d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * s}px,${Math.sin(a) * s - 40}px) scale(.2)`, opacity: 0 }],
+      { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => d.remove();
+  }
+}
+function plantFx(id) {
+  const s = HI.sp[id], el = [...document.querySelectorAll('#gardenP .pc.sprout')].find(e => e.querySelector(`[data-id="${id}"]`)) || document.querySelector('#gardenP .pc.sprout');
+  const rare = s.k === 2; rare ? SFX.rare() : SFX.plant();
+  if (!el) return;
+  el.classList.add(rare ? 'sprout2' : 'sprout1');
+  const from = $('handP').getBoundingClientRect(), to = el.getBoundingClientRect();
+  if (!RM.matches && el.animate && from.width && to.width) {
+    const g = document.createElement('img'); g.className = 'ghost-card'; g.src = `images/${id}.webp`; g.style.left = from.left + from.width / 2 - 30 + 'px'; g.style.top = from.top + 10 + 'px'; $('fly').appendChild(g);
+    const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - 10 - 40;
+    g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(0,-34px) scale(1.4)', opacity: 1, offset: .25 }, { transform: `translate(${dx}px,${dy}px) scale(.8)`, opacity: .9, offset: 1 }], { duration: rare ? 1000 : 750, easing: 'cubic-bezier(.3,.7,.3,1)' }).onfinish = () => g.remove();
+    el.style.setProperty('--hold', (rare ? 900 : 650) + 'ms');
+  }
+  setTimeout(() => pollen(el, PCOL[s.c], rare ? 26 : 12), RM.matches ? 0 : (rare ? 900 : 650));
+}
+
+// ---------- botanički dnevnik (localStorage, bez prijave) ----------
+const JR = () => Object.assign({ seen: {}, games: 0, wins: 0, best: null }, store.get('pbj') || {});
+function jrPlanted(ids) { const j = JR(); ids.forEach(i => j.seen[i] = (j.seen[i] || 0) + 1); store.set('pbj', j); }
+function journalHTML() {
+  const j = JR(), sp = Object.values(HI.sp), got = sp.filter(s => j.seen[s.id]).length;
+  return `<h2 id="modalTitle">Botanički dnevnik</h2><p class="muted">Otkriveno ${got} / ${sp.length} biljaka · partija: ${j.games} · pobjeda: ${j.wins}${j.best != null ? ` · najbolji razmak: ${sg(j.best)}` : ''}</p>
+  <div class="jr">${sp.map(s => j.seen[s.id] ? `<div class="jc c-${s.c}"><span class="artw"><img class="art-img" src="images/${s.id}.webp" alt=""></span><b>${esc(s.n)}</b><small>${esc(s.f)}</small><em>posađena ×${j.seen[s.id]}</em></div>` : `<div class="jc lock"><span class="artw"><img class="art-img" src="images/${s.id}.webp" alt=""></span><b>???</b><small>Posadi je da otkriješ</small></div>`).join('')}</div>${closeBtn}`;
+}
+function loseTip(me, win) {
+  const g = me.garden.map(u => HI.sp[u.s]), c2 = g.filter(s => s.k === 2).length, ids = g.map(s => s.id), dup = ids.length - new Set(ids).size;
+  if (me.pool >= 2) return `Na kraju si imao ${me.pool} neiskorištenih botaničara. Probaj ih ranije potrošiti na Cilj ili sadnju.`;
+  if (!c2) return 'Nisi posadio nijednu biljku klase II. Probaj štedjeti botaničare za polje 3.';
+  if (!dup) return 'Svaka biljka u tvojoj bašti je bila jedinstvena. Drugi primjerak iste biljke daje bonus kisika.';
+  if (!me.g && !me.e) return 'Nisi uložio nijedan token unapređenja. Growth daje kisik svakoj biljci, Evolution botaničare za klasu II.';
+  return `${win.name} je bio ispred za ${win.gap - (me.ox - me.goal)}. Probaj drugačiji redoslijed akcija na poljima 1, 2 i 3.`;
+}
+let jrDone = null;
+
 // ---------- veza ----------
 function connect() {
   const sock = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
@@ -35,7 +106,7 @@ function connect() {
   };
   sock.onmessage = e => {
     let m; try { m = JSON.parse(e.data); } catch { return; }
-    if (m.t === 'hi') { HI = m; $('heroArt').innerHTML = plantArt(HI.sp.r4); render(null); }
+    if (m.t === 'hi') { HI = m; $('heroArt').innerHTML = plantArt(HI.sp.k1); render(null); }
     else if (m.t === 'st') onState(m);
     else if (m.t === 'err') { toast(m.m); if (!S) $('homeErr').textContent = m.m; }
     else if (m.t === 'left') { S = null; SEL = []; seenU = null; store.del('pb'); render(null); }
@@ -364,7 +435,15 @@ function renderOver() {
     <ol class="rank">${w.map(r => `<li style="--c:${PC[r.idx % 4]}"><i class="dot"></i><b>${esc(r.name)}</b><span>razmak ${sg(r.gap)}</span><small>${r.plants} biljaka</small></li>`).join('')}</ol>
     <p class="muted center">Razmak = kisik − cilj. Pobjeđuje najveći.</p>
     <div class="row c">${S.host === S.me ? '<button class="big" data-act="again">Nova partija</button>' : '<span class="muted">Domaćin pokreće novu partiju.</span>'}<button class="ghost" data-act="leave">Izađi</button></div>`;
-  if (!was) { const b = $('overIn').querySelector('button'); b && b.focus(); }
+  if (!was) {
+    const me = S.players.find(x => x.id === S.me), mine = w.find(x => x.id === S.me), won = w[0].id === S.me;
+    if (jrDone !== S.code + S.round) {
+      jrDone = S.code + S.round; const j = JR(); j.games++; if (won) j.wins++; if (mine && (j.best == null || mine.gap > j.best)) j.best = mine.gap; store.set('pbj', j);
+      won ? SFX.win() : SFX.lose();
+      if (!won && me && mine) $('overIn').insertAdjacentHTML('beforeend', `<p class="tip">${loseTip(me, w[0])}</p>`);
+    }
+    const b = $('overIn').querySelector('button'); b && b.focus();
+  }
 }
 
 // ---------- animacije koje objašnjavaju promjenu ----------
@@ -396,6 +475,9 @@ function animateDiff(prev, m) {
   });
   const o = by[m.id]; if (!o) return;
   const stock = $('stock');
+  if (m.garden.length > o.garden.length) { const ng = m.garden.filter(u => !o.garden.some(x => x.u === u.u)); jrPlanted(ng.map(u => u.s)); setTimeout(() => plantFx(ng[ng.length - 1].s), 30); }
+  else if (m.ox > o.ox) SFX.oxy();
+  if (m.free > o.free) SFX.token(); if (m.g > o.g || m.e > o.e) SFX.up();
   if (m.pool > o.pool) { flash(stock); fly(m.pool - o.pool, m.garden.length > o.garden.length ? $('gardenP') : document.querySelector('.slot.cur') || $('plan'), stock); }
   else if (m.pool < o.pool) {
     const d = o.pool - m.pool, toGoal = Math.min(d, Math.max(0, o.goal - m.goal));
@@ -468,6 +550,7 @@ function act(a, b) {
   else if (a === 'leaveNow') { closeModal(); tx({ t: 'leave' }); }
   else if (a === 'again') tx({ t: 'again' });
   else if (a === 'rules') openModal(helpHTML('rules'));
+  else if (a === 'journal') openModal(journalHTML());
   else if (a === 'help') openModal(helpHTML(b.dataset.h));
   else if (a === 'closeModal') closeModal();
   else if (a === 'tab') { tab = b.dataset.t; render(null); }
@@ -504,4 +587,20 @@ document.addEventListener('keydown', e => {
   const n = store.get('pbname'); if (n) $('name').value = n;
   const q = new URLSearchParams(location.search).get('r'); if (q) $('code').value = q.toUpperCase().slice(0, 4);
   show('home'); connect();
+})();
+
+
+// ---------- čestice prašine i polena u pozadini (lagane, pauziraju se kad je tab skriven) ----------
+(() => {
+  const cv = $('dust'); if (!cv || RM.matches) return; const c = cv.getContext('2d'); let W, Hh, P = [];
+  const fit = () => { W = cv.width = innerWidth; Hh = cv.height = innerHeight; P = Array.from({ length: Math.min(40, W / 30 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * Hh, r: .6 + Math.random() * 1.8, v: .1 + Math.random() * .3, ph: Math.random() * 6, y2: Math.random() < .35 })); };
+  fit(); addEventListener('resize', fit);
+  (function loop(t) {
+    if (!document.hidden) {
+      c.clearRect(0, 0, W, Hh);
+      P.forEach(q => { q.y -= q.v; q.x += Math.sin(t / 2000 + q.ph) * .25; if (q.y < -5) { q.y = Hh + 5; q.x = Math.random() * W; }
+        c.globalAlpha = .25 + .2 * Math.sin(t / 900 + q.ph); c.fillStyle = q.y2 ? '#ffe9a0' : '#bfe8c8'; c.beginPath(); c.arc(q.x, q.y, q.r, 0, 6.283); c.fill(); });
+    }
+    requestAnimationFrame(loop);
+  })(0);
 })();
